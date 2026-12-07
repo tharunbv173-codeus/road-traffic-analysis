@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiRent - Agricultural Equipment Rental Platform for Farmers | कृषि यंत्र किराया</title>
+    <meta name="description" content="Rent tractors, combine harvesters, rotavators, sprayers and agricultural drones on daily, hourly or per-acre rates from verified local farmers and Custom Hiring Centres.">
+    <!-- Font styling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚜</text></svg>">
+</head>
+<body>
+
+    <!-- TOP ANNOUNCEMENT / HELPLINE BAR -->
+    <div class="top-bar">
+        <div class="container top-bar-content">
+            <div class="top-bar-left">
+                <span class="badge-kisan">🌾 Kisan Seva</span>
+                <span class="top-alert" data-i18n="top_bar_alert">📞 Kisan Call Centre Toll-Free Helpline: <strong>1800-180-1551</strong> | Kharif & Rabi Machinery Booking Open</span>
+            </div>
+            <div class="top-bar-right">
+                <!-- Language Selector -->
+                <div class="lang-switch">
+                    <button type="button" class="lang-btn active" data-lang="en">English</button>
+                    <span class="lang-sep">|</span>
+                    <button type="button" class="lang-btn" data-lang="hi">हिंदी (Hindi)</button>
+                </div>
+                <!-- Portal Mode Switcher -->
+                <div class="mode-toggle-group">
+                    <button type="button" id="farmerModeBtn" class="mode-btn active" onclick="switchPortalMode('farmer')">
+                        <span>🚜</span> <span data-i18n="mode_farmer">Farmer (Rent)</span>
+                    </button>
+                    <button type="button" id="ownerModeBtn" class="mode-btn" onclick="switchPortalMode('owner')">
+                        <span>🏢</span> <span data-i18n="mode_owner">Owner / CHC (+Earn)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="brand-logo" onclick="resetFilters()">
+                <div class="logo-icon">🚜</div>
+                <div class="logo-text">
+                    <span class="logo-title">Krishi<span class="text-wheat">Rent</span></span>
+                    <span class="logo-sub" data-i18n="brand_sub">Agricultural Machinery Rental</span>
+                </div>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#equipmentSection" class="nav-link active" data-i18n="nav_browse">Browse Machinery</a>
+                <a href="#mapSection" class="nav-link" data-i18n="nav_map">Nearby Map</a>
+                <a href="#calculatorSection" class="nav-link" data-i18n="nav_calculator">Rent vs Buy Calculator</a>
+                <a href="#schemesSection" class="nav-link" data-i18n="nav_schemes">Govt CHC Schemes</a>
+                <button type="button" class="nav-link btn-my-bookings" onclick="openBookingsModal()">
+                    <span class="badge-dot" id="bookingsCountBadge">0</span>
+                    <span data-i18n="nav_my_bookings">My Bookings</span>
+                </button>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openOwnerListingModal()">
+                    <span>➕</span> <span data-i18n="btn_list_machine">List Your Machine</span>
+                </button>
+                <a href="tel:18001801551" class="btn btn-primary btn-sm call-btn">
+                    <span>📞</span> <span data-i18n="btn_call_support">1800-180-1551</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <span>🌱</span> <span data-i18n="hero_pill">Modern Mechanization for Every Indian Farmer</span>
+            </div>
+            <h1 class="hero-title" data-i18n="hero_heading">
+                Rent Modern Farm Machinery Near You at <span class="highlight">Transparent Hourly & Daily Rates</span>
+            </h1>
+            <p class="hero-subtitle" data-i18n="hero_subheading">
+                Connect with verified local machine owners and Custom Hiring Centres (CHC). Book Tractors, Combine Harvesters, Rotavators, Laser Levelers and Spraying Drones with or without drivers.
+            </p>
+
+            <!-- FAST SEARCH & FILTER CARD -->
+            <div class="search-card">
+                <form id="searchForm" onsubmit="event.preventDefault(); applyFilters();" class="search-form">
+                    <div class="form-group search-group">
+                        <label for="searchInput" data-i18n="search_label">Search Machine or Brand</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">🔍</span>
+                            <input type="text" id="searchInput" placeholder="e.g. Mahindra 575, Harvester, Drone..." autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="districtSelect" data-i18n="district_label">District / Location</label>
+                        <select id="districtSelect">
+                            <option value="all" data-i18n="all_districts">All Districts</option>
+                            <option value="Meerut">Meerut, UP</option>
+                            <option value="Karnal">Karnal, Haryana</option>
+                            <option value="Ludhiana">Ludhiana, Punjab</option>
+                            <option value="Panipat">Panipat, Haryana</option>
+                            <option value="Rohtak">Rohtak, Haryana</option>
+                            <option value="Kurukshetra">Kurukshetra, Haryana</option>
+                            <option value="Muzaffarnagar">Muzaffarnagar, UP</option>
+                            <option value="Hapur">Hapur, UP</option>
+                            <option value="Dehradun">Dehradun, UK</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priceTypeSelect" data-i18n="rate_type_label">Rental Basis</label>
+                        <select id="priceTypeSelect">
+                            <option value="daily" data-i18n="rate_daily">Per Day (प्रति दिन)</option>
+                            <option value="hourly" data-i18n="rate_hourly">Per Hour (प्रति घंटा)</option>
+                            <option value="acre" data-i18n="rate_acre">Per Acre (प्रति एकड़)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group filter-checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="filterOperator" onchange="applyFilters()">
+                            <span class="checkbox-text" data-i18n="filter_operator_label">Driver / Operator Included</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="filterFuel" onchange="applyFilters()">
+                            <span class="checkbox-text" data-i18n="filter_fuel_label">Fuel / Diesel Included</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group search-btn-group">
+                        <button type="submit" class="btn btn-search">
+                            <span>🔍</span> <span data-i18n="btn_find_machines">Find Machinery</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- DISTANCE RADIUS SLIDER -->
+                <div class="radius-filter-bar">
+                    <div class="radius-info">
+                        <span data-i18n="radius_label">Radius from Your Farm:</span>
+                        <strong id="radiusValue">25 km</strong>
+                    </div>
+                    <input type="range" id="radiusSlider" min="5" max="50" step="5" value="25" oninput="updateRadius(this.value)">
+                    <div class="radius-ticks">
+                        <span>5 km</span>
+                        <span>15 km</span>
+                        <span>25 km</span>
+                        <span>35 km</span>
+                        <span>50 km</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE PLATFORM IMPACT COUNTERS -->
+    <section class="stats-ribbon">
+        <div class="container stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🚜</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statMachines">12+</span>
+                    <span class="stat-label" data-i18n="stat_machines">Verified Machines Listed</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌾</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statBookings">150+</span>
+                    <span class="stat-label" data-i18n="stat_farmers">Successful Rental Jobs</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statSavings">₹22.5 L</span>
+                    <span class="stat-label" data-i18n="stat_savings">Saved by Small Farmers</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏛️</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statChc">28</span>
+                    <span class="stat-label" data-i18n="stat_chc">Custom Hiring Hubs (CHC)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORY PILLS BAR -->
+    <section class="categories-section">
+        <div class="container">
+            <div class="category-header">
+                <h3 class="section-title-sm" data-i18n="category_section_title">Browse by Equipment Category</h3>
+                <span class="category-sub" data-i18n="category_section_sub">Select an equipment type to view immediate availability</span>
+            </div>
+            <div class="categories-scroll" id="categoriesContainer">
+                <!-- Dynamically loaded categories with counts -->
+                <button type="button" class="cat-pill active" onclick="selectCategory('all', this)">
+                    <span class="cat-icon">🌱</span>
+                    <span class="cat-name" data-i18n="cat_all">All Equipment</span>
+                    <span class="cat-count">12</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN EQUIPMENT LISTINGS MARKETPLACE -->
+    <section class="equipment-section" id="equipmentSection">
+        <div class="container">
+            <div class="results-header">
+                <div class="results-info">
+                    <h2 class="section-title" id="resultsTitle" data-i18n="available_machines_title">Available Farm Machinery Near You</h2>
+                    <p class="section-desc" id="resultsCount">Showing verified tractors, harvesters & tools ready for field dispatch</p>
+                </div>
+                <div class="sort-controls">
+                    <label for="sortSelect" data-i18n="sort_label">Sort By:</label>
+                    <select id="sortSelect" onchange="applyFilters()">
+                        <option value="rating" data-i18n="sort_rating">Highest Rated</option>
+                        <option value="distance" data-i18n="sort_distance">Nearest Distance</option>
+                        <option value="price_low" data-i18n="sort_price_low">Price: Low to High</option>
+                        <option value="price_high" data-i18n="sort_price_high">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- EQUIPMENT GRID -->
+            <div class="equipment-grid" id="equipmentGrid">
+                <!-- Equipment Cards rendered by app.js -->
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p data-i18n="loading_machines">Loading agricultural equipment nearby...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE FARM MACHINERY LOCATOR MAP -->
+    <section class="map-section" id="mapSection">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="badge-section" data-i18n="map_badge">📍 Visual Village Locator</span>
+                <h2 class="section-title" data-i18n="map_title">Machinery Available Around Your Tehsil & Villages</h2>
+                <p class="section-desc" data-i18n="map_desc">Click any machine marker to check distance from your farm, hourly rates, and dispatch time.</p>
+            </div>
+
+            <div class="map-wrapper">
+                <div class="map-canvas-container">
+                    <canvas id="farmMapCanvas" width="900" height="450"></canvas>
+                    <div class="map-legend">
+                        <div class="legend-item"><span class="legend-color legend-tractor"></span> <span data-i18n="legend_tractors">Tractors (45-55 HP)</span></div>
+                        <div class="legend-item"><span class="legend-color legend-harvester"></span> <span data-i18n="legend_harvester">Harvester / Baler</span></div>
+                        <div class="legend-item"><span class="legend-color legend-drone"></span> <span data-i18n="legend_drone">Drone Sprayer</span></div>
+                        <div class="legend-item"><span class="legend-color legend-implement"></span> <span data-i18n="legend_implements">Implements / Rotavator</span></div>
+                        <div class="legend-item"><span class="legend-color legend-farm"></span> <span data-i18n="legend_your_farm">Your Farm Location</span></div>
+                    </div>
+                </div>
+
+                <div class="map-sidebar" id="mapSidebar">
+                    <div class="map-sidebar-card">
+                        <div class="map-sidebar-badge" id="mapCardBadge">🌾 Selected Machine</div>
+                        <h3 id="mapCardTitle">Mahindra 575 DI Sarpanch</h3>
+                        <p class="map-card-loc" id="mapCardLoc">📍 Rampur Kalan (3.2 km away)</p>
+                        <div class="map-card-rates">
+                            <div><strong id="mapCardDaily">₹2,200</strong><small>/day</small></div>
+                            <div><strong id="mapCardHourly">₹350</strong><small>/hr</small></div>
+                            <div><strong id="mapCardAcre">₹750</strong><small>/acre</small></div>
+                        </div>
+                        <div class="map-card-specs" id="mapCardSpecs">
+                            <span>45 HP</span> • <span>Operator Available</span> • <span>Field Delivery</span>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-block" id="mapBookBtn" onclick="openBookingFromMap()">
+                            <span data-i18n="btn_book_this">Book This Machine</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FARMER RENT VS BUY SAVINGS CALCULATOR -->
+    <section class="calculator-section" id="calculatorSection">
+        <div class="container">
+            <div class="calculator-card">
+                <div class="calc-header">
+                    <div class="badge-section" data-i18n="calc_badge">💡 Financial Intelligence for Farmers</div>
+                    <h2 class="section-title" data-i18n="calc_title">Farm Equipment "Rent vs. Buy" Savings Calculator</h2>
+                    <p class="section-desc" data-i18n="calc_desc">See exactly how many thousands of rupees you save each year by renting instead of taking expensive machinery loans.</p>
+                </div>
+
+                <div class="calc-body">
+                    <div class="calc-inputs">
+                        <div class="form-group">
+                            <label for="calcMachineType" data-i18n="calc_machine_label">Select Equipment Type</label>
+                            <select id="calcMachineType" onchange="runRentVsBuyCalculation()">
+                                <option value="tractor">45-55 HP Tractor (Purchase Price ~₹7.5 Lakhs)</option>
+                                <option value="harvester">Combine Harvester (Purchase Price ~₹24 Lakhs)</option>
+                                <option value="rotavator">7-ft Rotavator (Purchase Price ~₹1.25 Lakhs)</option>
+                                <option value="drone">40L Agri Spraying Drone (Purchase Price ~₹6.5 Lakhs)</option>
+                                <option value="laser">Laser Land Leveler (Purchase Price ~₹3.8 Lakhs)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="calcDaysSlider">
+                                <span data-i18n="calc_days_label">How many days do you need it per year?</span>
+                                <strong id="calcDaysDisplay">12 Days / Year</strong>
+                            </label>
+                            <input type="range" id="calcDaysSlider" min="3" max="45" step="1" value="12" oninput="updateCalcDays(this.value)">
+                            <div class="slider-labels">
+                                <span>3 Days</span>
+                                <span>15 Days</span>
+                                <span>30 Days</span>
+                                <span>45 Days</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="calcAcreage" data-i18n="calc_farm_size">Your Farm Land Holding (Acres)</label>
+                            <input type="number" id="calcAcreage" value="8" min="1" max="100" onchange="runRentVsBuyCalculation()">
+                        </div>
+                    </div>
+
+                    <div class="calc-results">
+                        <div class="calc-result-box">
+                            <span class="calc-box-title" data-i18n="calc_ownership_cost">Annual Cost to BUY & Own</span>
+                            <span class="calc-cost-big text-danger" id="calcBuyCost">₹1,90,000</span>
+                            <small class="calc-cost-detail" data-i18n="calc_buy_detail">(Includes EMI interest, 10% depreciation, maintenance, insurance)</small>
+                        </div>
+
+                        <div class="calc-result-box highlight-box">
+                            <span class="calc-box-title" data-i18n="calc_rental_cost">Annual Cost to RENT on KrishiRent</span>
+                            <span class="calc-cost-big text-success" id="calcRentCost">₹28,800</span>
+                            <small class="calc-cost-detail" data-i18n="calc_rent_detail">(Pay only for the actual days used. Zero maintenance, zero EMI!)</small>
+                        </div>
+
+                        <div class="savings-banner">
+                            <div class="savings-icon">🎉</div>
+                            <div class="savings-text">
+                                <span class="savings-title" data-i18n="calc_net_savings_label">Your Net Annual Cash Saved:</span>
+                                <span class="savings-amount" id="calcNetSavings">₹1,61,200 / Year</span>
+                                <p class="savings-tip" id="calcCapitalSaved">Plus, you preserve ₹7,50,000 in upfront capital from debt!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GOVT SCHEMES & CUSTOM HIRING CENTRE (CHC) INFO HUB -->
+    <section class="schemes-section" id="schemesSection">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="badge-section" data-i18n="govt_badge">🏛️ Government Mechanization Support</span>
+                <h2 class="section-title" data-i18n="govt_title">Subsidies & Custom Hiring Centre (CHC) Schemes</h2>
+                <p class="section-desc" data-i18n="govt_desc">Information for progressive farmers, rural youth, and Farmer Producer Organizations (FPOs) looking to setup machinery rental hubs.</p>
+            </div>
+
+            <div class="schemes-grid">
+                <div class="scheme-card">
+                    <div class="scheme-icon">🚜</div>
+                    <h3 class="scheme-title" data-i18n="scheme_smam_title">SMAM (Sub-Mission on Agricultural Mechanization)</h3>
+                    <p class="scheme-text" data-i18n="scheme_smam_desc">
+                        Provides 40% to 50% direct subsidy to individual farmers for purchasing tractors, implements, and rotavators through DBT portals.
+                    </p>
+                    <div class="scheme-perks">
+                        <span>✓ 40-50% Subsidy</span>
+                        <span>✓ SC/ST & Women Priority</span>
+                        <span>✓ Online DBT Portal</span>
+                    </div>
+                </div>
+
+                <div class="scheme-card">
+                    <div class="scheme-icon">🏢</div>
+                    <h3 class="scheme-title" data-i18n="scheme_chc_title">Custom Hiring Centre (CHC) Project Grant</h3>
+                    <p class="scheme-text" data-i18n="scheme_chc_desc">
+                        Up to 80% financial assistance (up to ₹10-25 Lakhs) for FPOs, Village Co-operatives, and Rural Entrepreneurs to establish rental machine banks.
+                    </p>
+                    <div class="scheme-perks">
+                        <span>✓ Up to 80% Project Cost</span>
+                        <span>✓ High Horsepower Fleet</span>
+                        <span>✓ Guaranteed Rural Income</span>
+                    </div>
+                </div>
+
+                <div class="scheme-card">
+                    <div class="scheme-icon">🚁</div>
+                    <h3 class="scheme-title" data-i18n="scheme_drone_title">Kisan Drone Subsidy Scheme</h3>
+                    <p class="scheme-text" data-i18n="scheme_drone_desc">
+                        Up to 100% financial assistance for ICAR / KVK centres, and 50% (up to ₹5 Lakhs) for FPOs and agriculture graduates for purchasing agricultural spraying drones.
+                    </p>
+                    <div class="scheme-perks">
+                        <span>✓ Up to ₹5 Lakh Subsidy</span>
+                        <span>✓ Free Drone Pilot Training</span>
+                        <span>✓ High Acreage Demand</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-col brand-col">
+                <div class="brand-logo">
+                    <div class="logo-icon">🚜</div>
+                    <div class="logo-text">
+                        <span class="logo-title">Krishi<span class="text-wheat">Rent</span></span>
+                        <span class="logo-sub" data-i18n="brand_sub">Agricultural Machinery Rental</span>
+                    </div>
+                </div>
+                <p class="footer-text" data-i18n="footer_about">
+                    Empowering Indian farmers through accessible, affordable farm machinery sharing. Bridging the gap between equipment owners and hardworking cultivators.
+                </p>
+                <div class="kisan-helpline-box">
+                    <span>🌾 Kisan Call Centre (Toll Free):</span>
+                    <strong>1800-180-1551 (6:00 AM - 10:00 PM)</strong>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-title" data-i18n="footer_machinery">Top Machinery</h4>
+                <ul class="footer-links">
+                    <li><a href="#" onclick="selectCategory('tractors')">45-55 HP Tractors (4WD)</a></li>
+                    <li><a href="#" onclick="selectCategory('harvesters')">Combine Harvesters</a></li>
+                    <li><a href="#" onclick="selectCategory('tillage')">Rotavators & Disc Harrows</a></li>
+                    <li><a href="#" onclick="selectCategory('sprayers')">Agri-Drone Sprayers (40L)</a></li>
+                    <li><a href="#" onclick="selectCategory('sowing')">Super Seeders & Transplanters</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-title" data-i18n="footer_districts">Top Hubs</h4>
+                <ul class="footer-links">
+                    <li><a href="#" onclick="filterByDistrict('Meerut')">Meerut & Western UP</a></li>
+                    <li><a href="#" onclick="filterByDistrict('Karnal')">Karnal & Kurukshetra</a></li>
+                    <li><a href="#" onclick="filterByDistrict('Ludhiana')">Ludhiana & Central Punjab</a></li>
+                    <li><a href="#" onclick="filterByDistrict('Panipat')">Panipat & Sonepat</a></li>
+                    <li><a href="#" onclick="filterByDistrict('Rohtak')">Rohtak & Jhajjar</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-title" data-i18n="footer_safety">Farmer Rental Safety</h4>
+                <ul class="footer-tips">
+                    <li>✅ Inspect machinery PTO and tyres upon field arrival.</li>
+                    <li>✅ Check whether diesel is included or supplied by farmer.</li>
+                    <li>✅ Agree on acre rate vs hourly rate beforehand.</li>
+                    <li>✅ Get digital confirmation voucher via WhatsApp.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container footer-bottom-inner">
+                <p>© 2026 KrishiRent. Built for the prosperity of Indian Farmers (जय जवान, जय किसान).</p>
+                <div class="footer-badges">
+                    <span>🌾 Verified CHC Network</span>
+                    <span>🔒 Safe Direct Settlement</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. EQUIPMENT DETAILS MODAL -->
+    <div class="modal-overlay" id="detailsModal">
+        <div class="modal-dialog modal-lg">
+            <button type="button" class="modal-close" onclick="closeDetailsModal()">&times;</button>
+            <div class="modal-content" id="detailsModalContent">
+                <!-- Dynamically filled by app.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. INSTANT BOOKING MODAL -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" onclick="closeBookingModal()">&times;</button>
+            <div class="modal-header">
+                <div class="modal-badge">🚜 <span data-i18n="booking_modal_badge">Instant Machine Booking</span></div>
+                <h3 class="modal-title" id="bookingModalTitle">Book Equipment</h3>
+                <p class="modal-subtitle" id="bookingModalSubtitle">Transparent pricing • Direct owner dispatch</p>
+            </div>
+
+            <div class="modal-body">
+                <form id="bookingForm" onsubmit="event.preventDefault(); submitBooking();">
+                    <input type="hidden" id="bookingEquipmentId">
+
+                    <!-- Rate Breakdown Preview -->
+                    <div class="booking-rate-card" id="bookingRateCard">
+                        <div class="rate-pills">
+                            <span class="rate-pill-item" id="bookRateDay">₹0 / day</span>
+                            <span class="rate-pill-item" id="bookRateHour">₹0 / hr</span>
+                            <span class="rate-pill-item" id="bookRateAcre">₹0 / acre</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Rental Duration -->
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="bookRentalType" data-i18n="book_rental_type">Rental Basis</label>
+                            <select id="bookRentalType" onchange="recalculateBookingCost()">
+                                <option value="daily" data-i18n="rate_daily">Per Day (दिन के आधार पर)</option>
+                                <option value="hourly" data-i18n="rate_hourly">Per Hour (घंटे के आधार पर)</option>
+                                <option value="acre" data-i18n="rate_acre">Per Acre (एकड़ के आधार पर)</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="bookUnits" id="bookUnitsLabel" data-i18n="book_units_label">Number of Days</label>
+                            <input type="number" id="bookUnits" min="1" max="60" value="2" required oninput="recalculateBookingCost()">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="bookStartDate" data-i18n="book_start_date">Required From (Start Date)</label>
+                            <input type="date" id="bookStartDate" required onchange="recalculateBookingCost()">
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="bookEndDate" data-i18n="book_end_date">Required Until (End Date)</label>
+                            <input type="date" id="bookEndDate" required>
+                        </div>
+                    </div>
+
+                    <!-- Options: Operator & Delivery -->
+                    <div class="booking-toggles">
+                        <label class="toggle-card">
+                            <input type="checkbox" id="bookNeedOperator" checked onchange="recalculateBookingCost()">
+                            <div class="toggle-content">
+                                <strong data-i18n="book_operator_toggle">Include Driver / Trained Operator</strong>
+                                <small id="bookOperatorFeeText">+₹400 / day</small>
+                            </div>
+                        </label>
+
+                        <label class="toggle-card">
+                            <input type="checkbox" id="bookNeedDelivery" onchange="recalculateBookingCost()">
+                            <div class="toggle-content">
+                                <strong data-i18n="book_delivery_toggle">Deliver directly to my farm</strong>
+                                <small id="bookDeliveryFeeText">+₹25 / km distance</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Step 2: Farmer Contact Info -->
+                    <div class="farmer-info-section">
+                        <h4 class="form-section-title" data-i18n="farmer_details_title">Farmer & Farm Information</h4>
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="bookRenterName" data-i18n="farmer_name_label">Your Full Name *</label>
+                                <input type="text" id="bookRenterName" placeholder="e.g. Ramesh Patel" required>
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="bookRenterPhone" data-i18n="farmer_phone_label">Mobile Number *</label>
+                                <input type="tel" id="bookRenterPhone" placeholder="10-digit mobile" required pattern="[0-9]{10}">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label for="bookRenterVillage" data-i18n="farmer_village_label">Village / Town *</label>
+                                <input type="text" id="bookRenterVillage" placeholder="e.g. Rampur" required>
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="bookCropType" data-i18n="crop_type_label">Crop / Operation</label>
+                                <input type="text" id="bookCropType" placeholder="e.g. Wheat Sowing, Paddy Tilling">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bookInstructions" data-i18n="instructions_label">Special Instructions / Farm Landmark</label>
+                            <input type="text" id="bookInstructions" placeholder="e.g. Near Primary School tubewell">
+                        </div>
+                    </div>
+
+                    <!-- Live Cost Summary Box -->
+                    <div class="cost-summary-box">
+                        <div class="cost-summary-header" data-i18n="cost_estimate_title">Estimated Cost Breakdown</div>
+                        <div class="cost-row">
+                            <span id="costBaseLabel">Base Machine Rent:</span>
+                            <span id="costBaseValue">₹0</span>
+                        </div>
+                        <div class="cost-row" id="costOperatorRow">
+                            <span data-i18n="cost_operator">Driver / Operator Charge:</span>
+                            <span id="costOperatorValue">₹0</span>
+                        </div>
+                        <div class="cost-row" id="costDeliveryRow">
+                            <span data-i18n="cost_delivery">Field Delivery Charge:</span>
+                            <span id="costDeliveryValue">₹0</span>
+                        </div>
+                        <div class="cost-row">
+                            <span data-i18n="cost_deposit">Refundable Security Deposit:</span>
+                            <span id="costDepositValue">₹1,000</span>
+                        </div>
+                        <div class="cost-total-row">
+                            <span data-i18n="cost_total_payable">Total Payable on Field:</span>
+                            <span class="total-price" id="costTotalValue">₹0</span>
+                        </div>
+                        <div class="cost-note" data-i18n="cost_note">
+                            * No advance online payment needed. Pay directly to the owner after machine arrival.
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeBookingModal()" data-i18n="btn_cancel">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-submit-booking">
+                            <span>✅</span> <span data-i18n="btn_confirm_booking">Confirm & Get Owner WhatsApp</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. BOOKING CONFIRMATION & RECEIPT MODAL -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" onclick="closeReceiptModal()">&times;</button>
+            <div class="modal-body text-center" id="receiptModalContent">
+                <!-- Dynamically filled after booking -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. LIST YOUR EQUIPMENT MODAL (FOR OWNERS & CHCs) -->
+    <div class="modal-overlay" id="ownerModal">
+        <div class="modal-dialog modal-lg">
+            <button type="button" class="modal-close" onclick="closeOwnerListingModal()">&times;</button>
+            <div class="modal-header">
+                <div class="modal-badge">🏢 <span data-i18n="owner_modal_badge">Owner & Custom Hiring Hub</span></div>
+                <h3 class="modal-title" data-i18n="owner_modal_title">List Your Machine & Earn Extra Income</h3>
+                <p class="modal-subtitle" data-i18n="owner_modal_sub">Rent idle machinery to neighboring farmers during sowing and harvest seasons.</p>
+            </div>
+
+            <div class="modal-body">
+                <form id="ownerListingForm" onsubmit="event.preventDefault(); submitOwnerListing();">
+                    <div class="form-row">
+                        <div class="form-group col-8">
+                            <label for="newTitle" data-i18n="form_machine_title">Machine Title & Model *</label>
+                            <input type="text" id="newTitle" placeholder="e.g. Swaraj 855 FE (52 HP) with Reverse PTO" required>
+                        </div>
+                        <div class="form-group col-4">
+                            <label for="newCategory" data-i18n="form_category">Category *</label>
+                            <select id="newCategory" required>
+                                <option value="tractors">Tractors & Heavy Power</option>
+                                <option value="harvesters">Harvesters & Reapers</option>
+                                <option value="tillage">Tillage & Land Prep</option>
+                                <option value="sowing">Sowing & Planting</option>
+                                <option value="sprayers">Drones & Sprayers</option>
+                                <option value="irrigation">Irrigation Pumps</option>
+                                <option value="postharvest">Threshers & Balers</option>
+                                <option value="orchard">Mini Weeders & Tillers</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-4">
+                            <label for="newBrand" data-i18n="form_brand">Brand / Make *</label>
+                            <input type="text" id="newBrand" placeholder="e.g. Swaraj, Mahindra, John Deere" required>
+                        </div>
+                        <div class="form-group col-4">
+                            <label for="newHp" data-i18n="form_hp">Horsepower (HP)</label>
+                            <input type="number" id="newHp" placeholder="e.g. 52" value="50">
+                        </div>
+                        <div class="form-group col-4">
+                            <label for="newYear" data-i18n="form_year">Manufacturing Year</label>
+                            <input type="number" id="newYear" value="2023" min="2010" max="2026">
+                        </div>
+                    </div>
+
+                    <!-- Rental Rates -->
+                    <div class="rate-input-group">
+                        <h4 class="form-section-title" data-i18n="form_rates_title">Your Rental Rates (₹)</h4>
+                        <div class="form-row">
+                            <div class="form-group col-4">
+                                <label for="newRateDay" data-i18n="rate_day_label">Daily Rate (₹/day) *</label>
+                                <input type="number" id="newRateDay" placeholder="e.g. 2400" required>
+                            </div>
+                            <div class="form-group col-4">
+                                <label for="newRateHour" data-i18n="rate_hour_label">Hourly Rate (₹/hr) *</label>
+                                <input type="number" id="newRateHour" placeholder="e.g. 380" required>
+                            </div>
+                            <div class="form-group col-4">
+                                <label for="newRateAcre" data-i18n="rate_acre_label">Acre Rate (₹/acre) *</label>
+                                <input type="number" id="newRateAcre" placeholder="e.g. 850" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location & Contact -->
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="newVillage" data-i18n="form_village">Village / Tehsil *</label>
+                            <input type="text" id="newVillage" placeholder="e.g. Taraori" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="newDistrict" data-i18n="form_district">District *</label>
+                            <input type="text" id="newDistrict" placeholder="e.g. Karnal" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="newOwnerName" data-i18n="form_owner_name">Your Name *</label>
+                            <input type="text" id="newOwnerName" placeholder="e.g. Gurpreet Singh" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="newOwnerPhone" data-i18n="form_owner_phone">Mobile Number (Calls & WhatsApp) *</label>
+                            <input type="tel" id="newOwnerPhone" placeholder="10-digit mobile" required pattern="[0-9]{10}">
+                        </div>
+                    </div>
+
+                    <!-- Operator & Fuel Checkboxes -->
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="newOperatorAvailable" checked>
+                                <span class="checkbox-text" data-i18n="form_has_operator">Driver / Operator Available</span>
+                            </label>
+                        </div>
+                        <div class="form-group col-6">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="newFuelIncluded">
+                                <span class="checkbox-text" data-i18n="form_fuel_included">Fuel (Diesel) Included in Rate</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newDescription" data-i18n="form_description">Machine Description & Implements Included</label>
+                        <textarea id="newDescription" rows="3" placeholder="Condition of machine, implements included, special notes for farmers..."></textarea>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeOwnerListingModal()" data-i18n="btn_cancel">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <span>🚀</span> <span data-i18n="btn_submit_listing">List Machinery Now</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. MY BOOKINGS / MANAGE BOOKINGS MODAL -->
+    <div class="modal-overlay" id="myBookingsModal">
+        <div class="modal-dialog modal-lg">
+            <button type="button" class="modal-close" onclick="closeBookingsModal()">&times;</button>
+            <div class="modal-header">
+                <div class="modal-badge">📋 <span data-i18n="my_bookings_badge">Farmer Booking Ledger</span></div>
+                <h3 class="modal-title" data-i18n="my_bookings_title">My Equipment Bookings & Requests</h3>
+                <p class="modal-subtitle" data-i18n="my_bookings_sub">Check booking confirmation status, track machinery dispatch, or view receipts.</p>
+            </div>
+
+            <div class="modal-body">
+                <div class="bookings-filter-bar">
+                    <input type="tel" id="myBookingsPhone" placeholder="Enter your mobile number to view your bookings" oninput="filterBookingsByPhone(this.value)">
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="fetchBookings()" data-i18n="btn_refresh">Refresh</button>
+                </div>
+
+                <div class="bookings-list" id="bookingsListContainer">
+                    <!-- Loaded dynamically -->
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p data-i18n="loading_bookings">Loading your active bookings...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- SCRIPTS -->
+    <script src="/static/js/i18n.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/booking.js"></script>
+    <script src="/static/js/owner.js"></script>
+    <script src="/static/js/calculator.js"></script>
+    <script src="/static/js/map.js"></script>
+</body>
+</html>
